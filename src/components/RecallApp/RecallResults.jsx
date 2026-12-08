@@ -17,17 +17,17 @@ function getMessage(score, total) {
   return                      { text: 'Every Book Learned Counts!', emoji: '🌱' }
 }
 
-export default function RecallResults({ namedBooks, targetBooks, onPlayAgain }) {
+// sections: [{ title, books }]: OT / NT for the whole canon, one per letter
+// for the letter challenge
+export default function RecallResults({ game, namedBooks, sections, onPlayAgain }) {
   const { setAppMode } = useAppMode()
   const { profile } = usePlayer()
   const namedSet = new Set(namedBooks)
-  const score    = namedSet.size
-  const total    = targetBooks.length
+  const total    = sections.reduce((n, s) => n + s.books.length, 0)
+  const score    = sections.reduce((n, s) => n + s.books.filter(b => namedSet.has(b.name)).length, 0)
   const pct      = total > 0 ? Math.round((score / total) * 100) : 0
   const msg      = getMessage(score, total)
-
-  const otBooks = targetBooks.filter(b => b.testament === 'OT')
-  const ntBooks = targetBooks.filter(b => b.testament === 'NT')
+  const letters  = game === 'letters'
   const isWinner = total > 0 && pct >= 90
 
   return (
@@ -45,18 +45,18 @@ export default function RecallResults({ namedBooks, targetBooks, onPlayAgain }) 
           <div className={styles.scorePlayer}>Well played, <strong>{profile.name}</strong>!</div>
         </div>
 
-        {/* ── OT / NT sections ── */}
+        {/* ── Sections: OT / NT, or one per letter ── */}
         <div className={styles.sections}>
-          {otBooks.length > 0 && (
-            <div className={styles.section}>
+          {sections.map(s => (
+            <div key={s.title} className={styles.section}>
               <h2 className={styles.sectionTitle}>
-                Old Testament
+                {letters ? `Starts with ${s.title}` : s.title}
                 <span className={styles.sectionCount}>
-                  {otBooks.filter(b => namedSet.has(b.name)).length}/{otBooks.length}
+                  {s.books.filter(b => namedSet.has(b.name)).length}/{s.books.length}
                 </span>
               </h2>
               <div className={styles.bookList}>
-                {otBooks.map(b => (
+                {s.books.map(b => (
                   <div
                     key={b.name}
                     className={`${styles.bookItem} ${namedSet.has(b.name) ? styles.bookNamed : styles.bookMissed}`}
@@ -67,34 +67,14 @@ export default function RecallResults({ namedBooks, targetBooks, onPlayAgain }) 
                 ))}
               </div>
             </div>
-          )}
-
-          {ntBooks.length > 0 && (
-            <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>
-                New Testament
-                <span className={styles.sectionCount}>
-                  {ntBooks.filter(b => namedSet.has(b.name)).length}/{ntBooks.length}
-                </span>
-              </h2>
-              <div className={styles.bookList}>
-                {ntBooks.map(b => (
-                  <div
-                    key={b.name}
-                    className={`${styles.bookItem} ${namedSet.has(b.name) ? styles.bookNamed : styles.bookMissed}`}
-                  >
-                    <span className={styles.bookIcon}>{namedSet.has(b.name) ? '✓' : '✗'}</span>
-                    <span className={styles.bookName}>{b.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          ))}
         </div>
 
         <ShareScore
-          game={gameKey('recall')}
-          message={`${profile.name} named ${score} of ${total} books of the Bible in Book Recall on Bible Games. How many can you name?`}
+          game={letters ? gameKey('recall', 'letters') : gameKey('recall')}
+          message={letters
+            ? `${profile.name} named ${score} of ${total} books of the Bible in the Letter Challenge on Bible Games (letters ${sections.map(s => s.title).join(', ')}). Can you beat it?`
+            : `${profile.name} named ${score} of ${total} books of the Bible in Book Recall on Bible Games. How many can you name?`}
         />
 
         {/* ── Actions ── */}

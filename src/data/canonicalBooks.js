@@ -77,6 +77,20 @@ export const CANONICAL_BOOKS = [
   { name: 'Revelation',      testament: 'NT' },
 ]
 
+// ── Letter challenge ──────────────────────────────────────────
+// A book's letter ignores its number: 1 Samuel → S, 3 John → J.
+export function bookLetter(name) {
+  return name.replace(/^\d+\s*/, '').charAt(0).toUpperCase()
+}
+
+// Every letter at least one book starts with, A to Z
+export const RECALL_LETTERS = [...new Set(CANONICAL_BOOKS.map(b => bookLetter(b.name)))].sort()
+
+// The books for one letter, in canonical order
+export function booksForLetter(letter) {
+  return CANONICAL_BOOKS.filter(b => bookLetter(b.name) === letter)
+}
+
 // Alias map: lowercase input → canonical name
 const ALIASES = new Map()
 

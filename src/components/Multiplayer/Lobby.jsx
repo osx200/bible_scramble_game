@@ -71,7 +71,9 @@ export default function Lobby({ mp, onLeave }) {
         {s.mode === 'recall' ? (
           <ul className={styles.facts} aria-label="Game settings">
             <li>{room.modeLabel}</li>
-            <li>{s.seconds / 60} min to name as many books as you can</li>
+            {s.recallGame === 'letters'
+              ? <li>{s.rounds} letters, {s.seconds}s each: name the books that start with each one</li>
+              : <li>{s.seconds / 60} min to name as many books as you can</li>}
             <li>1 point per book</li>
             {s.teams && <li>{s.teams.length} teams, one shared list each</li>}
           </ul>

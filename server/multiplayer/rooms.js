@@ -331,6 +331,8 @@ class Room {
         p.lastDelta = 0
         r.results.push({ playerId: p.id, name: p.name, verdict: 'recall', points: p.score, text: null })
       }
+      // Letter challenge: on to the next letter (a single-round recall forces autoAdvance off)
+      if (this.settings.autoAdvance) this.timer = later(() => this.openNextRound(), this.advanceMs)
       this.broadcast()
       return null
     }
@@ -386,7 +388,7 @@ class Room {
   skip() {
     const r = this.round
     if (!r || r.phase === 'revealed') return 'Nothing to skip'
-    if (this.mode.multi) return 'Book Recall has one round: use “End round now” instead'
+    if (this.mode.multi) return 'Use “End round now” instead'
     r.skipped = true
     this.notice('Question skipped: no points this round')
     return this.revealRound()

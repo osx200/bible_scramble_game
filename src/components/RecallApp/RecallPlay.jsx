@@ -22,9 +22,16 @@ function formatTime(s) {
   return `${m}:${sec.toString().padStart(2, '0')}`
 }
 
-export default function RecallPlay({ config, onFinish }) {
+/**
+ * One round. In the letter challenge `letter` is set: the books outside it get
+ * "doesn't start with J", and naming them all moves straight on.
+ */
+export default function RecallPlay({ config, onFinish, letter, roundLabel, finishLabel = 'Finish Early' }) {
   const { timerDuration, targetBooks } = config
   const total = targetBooks.length
+  const outsideNote = (names) => letter
+    ? `${list(names)} ${names.length > 1 ? "don't" : "doesn't"} start with ${letter}`
+    : `${list(names)} not in this category`
 
   const [timeRemaining, setTimeRemaining] = useState(timerDuration)
   const [inputValue,    setInputValue]    = useState('')
@@ -63,6 +70,15 @@ export default function RecallPlay({ config, onFinish }) {
       onFinish([...namedSetRef.current])
     }
   }, [timeRemaining, done, onFinish])
+
+  // Letter challenge: every book found → a moment to see it, then the next letter
+  const allFound = Boolean(letter) && namedSet.size === total
+  useEffect(() => {
+    if (!allFound || done) return
+    setDone(true)
+    const id = setTimeout(() => onFinish([...namedSetRef.current]), 900)
+    return () => clearTimeout(id)
+  }, [allFound])
 
   // ── Input handling ───────────────────────────────────────────
   const triggerShake = useCallback(() => {
@@ -119,7 +135,7 @@ export default function RecallPlay({ config, onFinish }) {
       triggerShake()
       showFeedback(duplicates.length
         ? `${canonical} already named!`
-        : `${canonical} is not in the selected category`, 'error')
+        : letter ? outsideNote([canonical]) : `${canonical} is not in the selected category`, 'error')
       return
     }
 
@@ -140,7 +156,7 @@ export default function RecallPlay({ config, onFinish }) {
     const { added, duplicates, outside } = addBooks(books)
     const notes = [
       duplicates.length && `already had ${list(duplicates)}`,
-      outside.length && `${list(outside)} not in this category`,
+      outside.length && outsideNote(outside),
     ].filter(Boolean).join('; ')
     if (added.length) {
       showFeedback(`✓ ${list(added)}${notes ? ` (${notes})` : ''}`, 'success', 1800)
@@ -187,6 +203,12 @@ export default function RecallPlay({ config, onFinish }) {
           <div className={`${styles.timer} ${timerLow ? styles.timerLow : ''} ${timerDanger ? styles.timerDanger : ''}`}>
             {formatTime(timeRemaining)}
           </div>
+          {letter && (
+            <div className={styles.letterBox}>
+              <span className={styles.letter} aria-label={`Books starting with ${letter}`}>{letter}</span>
+              <span className={styles.roundLabel}>{roundLabel}</span>
+            </div>
+          )}
           <div className={styles.counter}>
             <span className={styles.counterNum}>{score}</span>
             <span className={styles.counterOf}> / {total}</span>
@@ -200,7 +222,7 @@ export default function RecallPlay({ config, onFinish }) {
             type="text"
             className={`${styles.input} ${shaking ? styles.inputShake : ''}`}
             aria-label="Bible book name"
-            placeholder="Type a Bible book name…"
+            placeholder={letter ? `Type a book starting with ${letter}…` : 'Type a Bible book name…'}
             value={inputValue}
             onChange={e => setInputValue(e.target.value)}
             autoComplete="off"
@@ -235,7 +257,9 @@ export default function RecallPlay({ config, onFinish }) {
 
         {/* Feedback */}
         <div className={styles.feedbackSlot} aria-live="polite">
-          {feedback && (
+          {allFound ? (
+            <span className={`${styles.feedback} ${styles.feedbackSuccess}`}>✓ All the {letter} books!</span>
+          ) : feedback && (
             <span className={`${styles.feedback} ${feedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError}`}>
               {feedback.message}
             </span>
@@ -258,9 +282,10 @@ export default function RecallPlay({ config, onFinish }) {
         <button
           type="button"
           className={styles.finishBtn}
+          disabled={done}
           onClick={() => { setDone(true); onFinish([...namedSet]) }}
         >
-          Finish Early
+          {finishLabel}
         </button>
 
       </div>

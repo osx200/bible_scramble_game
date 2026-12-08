@@ -86,6 +86,35 @@
   color: var(--color-text-muted);
 }
 
+/* ── Letter challenge: the round's letter, centred between timer and count ── */
+.letterBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.letter {
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-accent);
+  animation: letterIn 240ms var(--ease-out);
+}
+
+.roundLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+@keyframes letterIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
 /* ── Input row ── */
 .inputRow {
   display: flex;
@@ -312,5 +341,6 @@
   }
 
   .timer { font-size: 2.2rem; }
+  .letter { font-size: 2.8rem; }
   .counterNum { font-size: 1.8rem; }
 }

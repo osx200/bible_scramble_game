@@ -38,8 +38,8 @@ const MODES = [
   {
     id: 'recall',
     title: 'Book Recall',
-    desc: 'Name as many books of the Bible as you can before time runs out.',
-    meta: ['Solo', 'Voice or typing'],
+    desc: 'Name the books of the Bible from memory, or the ones that start with a letter.',
+    meta: ['Solo', '2 games', 'Voice or typing'],
     tone: 'ochre',
   },
   {

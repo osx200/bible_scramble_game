@@ -425,7 +425,7 @@ db.exec(`
 const APP_MODES = ['scramble', 'multiplayer', 'recall', 'moderator', 'quiz']
 const FINISHED_GAMES = [
   ...WORD_SETS.flatMap((w) => [`solo:${w}`, `teams:${w}`]),
-  'recall', 'quiz', 'multiplayer',
+  'recall', 'recall:letters', 'quiz', 'multiplayer',
 ]
 // event → allowed details ('' = none). Anything else is ignored.
 const ANALYTICS_EVENTS = {

@@ -138,7 +138,7 @@ export function attachMultiplayerSockets(server, { validateSettings, statusOf })
       case 'kick': error = room.kick(msg.playerId); break
       case 'accept': error = room.decide(msg.playerId, msg.accept); break
       case 'update_settings': {
-        const result = validateSettings({ ...msg.settings, mode: room.settings.mode, wordSet: msg.settings.wordSet ?? room.settings.wordSet })
+        const result = validateSettings({ ...msg.settings, mode: room.settings.mode, wordSet: msg.settings.wordSet ?? room.settings.wordSet, recallGame: msg.settings.recallGame ?? room.settings.recallGame })
         error = result.error ?? room.updateSettings(result.settings)
         break
       }

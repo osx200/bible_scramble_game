@@ -9,14 +9,15 @@ same question, same timer, server-calculated scores.
 1. Menu → **Play With Others** → **Create a game**.
 2. Choose:
    - the game (Bible Books, Prophets & Disciples, Biblical Couples, Grand Mix, or the
-     **Book Recall** race; see below, which instead asks for the books (all / OT / NT) and a time of 1 to 5 min)
+     **Book Recall** race, which instead asks for the books (all / OT / NT) and a time of 1 to 5 min,
+     or the **Letter Challenge**, its own card: 3/5/8 letters of 30/45/60s; see below)
    - difficulty and category
    - rounds (5/10/15/20) and seconds per round
-   - when players see whether they were right (after each round, or straight away)
-   - **when someone gets it right**: *Wait for the timer* (default) or *First correct answer wins*
+   - when players see whether they were right (after each round, or straight away: default)
+   - **when someone gets it right**: *Wait for the timer* or *First correct answer wins* (default)
      (a race round; see Scoring)
    - speed bonus on/off (hidden for race rounds)
-   - your role: **Host on the big screen** (presenter, doesn't play) or **Host and play**
+   - your role: **Host on the big screen** (presenter, doesn't play) or **Host and play** (default)
    - how many players are needed to start
    - everyone for themselves or **teams** (2 to 6)
 3. **Create game** shows the lobby:
@@ -104,6 +105,13 @@ Browser ──HTTPS──> host nginx ──> container nginx ──> game serve
     No auto-advance and no Skip: the host presses **See final results**.
   - The server forces `rounds: 1`, `firstCorrect`/`speedBonus` off, `reveal: 'round'`,
     `autoAdvance: false`, and `seconds` from `RECALL_SECONDS`.
+  - **Letter challenge** (`settings.recallGame: 'letters'`; `'all'` is the classic race):
+    `rounds` from `LETTER_ROUNDS` (3/5/8) of `LETTER_SECONDS` (30/45/60) each, one random
+    distinct letter per round (`RECALL_LETTERS`, `booksForLetter()` in `canonicalBooks.js`;
+    1 Samuel counts for S). `publicRound` adds `letter`, and a book outside it is refused
+    with "… doesn't start with J". Lists start empty each letter and points add up across
+    letters. `autoAdvance` is kept here (the next letter opens 7 s after the reveal); the
+    host's button reads **Next letter** until the last one. The category is forced to `all`.
 - **Game modes are pluggable** (`server/multiplayer/modes/`): each mode supplies `prepare`,
   `publicRound`, `judge`, `reveal`. Adding Bible Trivia or the Christmas games means adding
   a mode file, not new multiplayer infrastructure. A `multi: true` mode (Book Recall) takes

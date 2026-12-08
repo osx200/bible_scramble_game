@@ -27,6 +27,8 @@ export default function RecallRace({ mp, onLeave }) {
   const total = prompt.targets.length
   const mine = round.recall?.mine ?? []
   const open = round.phase === 'open'
+  const letter = prompt.letter ?? null // Letter challenge: this round's letter
+  const roundLabel = letter ? `Letter ${round.index + 1} of ${round.total}` : null
 
   return (
     <Stage>
@@ -38,7 +40,12 @@ export default function RecallRace({ mp, onLeave }) {
               {round.paused ? 'Paused' : open ? clock(seconds) : 'Up!'}
             </p>
           </div>
-          <p className={styles.playCode}>{prompt.label} · Room {room.code}</p>
+          {letter ? (
+            <div className={recall.letterBox}>
+              <span className={recall.letter} key={letter} aria-label={`Books starting with ${letter}`}>{letter}</span>
+              <span className={recall.roundLabel}>{roundLabel} · Room {room.code}</span>
+            </div>
+          ) : <p className={styles.playCode}>{prompt.label} · Room {room.code}</p>}
           {me ? (
             <div className={styles.playScore}>
               <span className={styles.label}>{myTeam ? `${myTeam.name}’s list` : 'Your list'}</span>
@@ -51,14 +58,14 @@ export default function RecallRace({ mp, onLeave }) {
           <main className={`${styles.playMain} ${styles.recallMain}`}>
             {open && me && (
               <>
-                <RecallInput key={round.index} paused={round.paused} mine={mine} lastError={lastError} onSend={(payload) => send('answer', payload)} />
+                <RecallInput key={round.index} letter={letter} paused={round.paused} mine={mine} lastError={lastError} onSend={(payload) => send('answer', payload)} />
                 {myTeam && <p className={styles.recallNote}>One shared list for {myTeam.name}: your teammates’ books appear here too.</p>}
                 <BookGrid targets={prompt.targets} mine={mine} />
               </>
             )}
             {open && !me && (
               <div className={styles.recallStage}>
-                <p className={styles.question}>Name as many books of the Bible as you can!</p>
+                <p className={styles.question}>{letter ? `Name the books that start with ${letter}!` : 'Name as many books of the Bible as you can!'}</p>
                 <p className={styles.waitLine}>
                   {prompt.label}. Lists stay hidden until time is up; the counts on the right update live.
                 </p>
@@ -66,7 +73,7 @@ export default function RecallRace({ mp, onLeave }) {
             )}
             {!open && <RecallReveal round={round} me={me} myTeam={myTeam} total={total} />}
 
-            {you.isHost && <RecallHostControls round={round} send={send} />}
+            {you.isHost && <RecallHostControls round={round} send={send} autoAdvance={room.settings.autoAdvance} />}
           </main>
 
           <aside className={styles.playSide} aria-label="Live board">
@@ -89,7 +96,7 @@ const VOICE_MESSAGES = {
   'start-failed':        'The microphone could not start. Tap the mic to try again.',
 }
 
-function RecallInput({ paused, mine, lastError, onSend }) {
+function RecallInput({ letter, paused, mine, lastError, onSend }) {
   const [text, setText] = useState('')
   const [feedback, setFeedback] = useState(null) // { message, type: 'success' | 'error' }
   const [shaking, setShaking] = useState(false)
@@ -171,7 +178,7 @@ function RecallInput({ paused, mine, lastError, onSend }) {
           type="text"
           className={`${recall.input} ${shaking ? recall.inputShake : ''}`}
           aria-label="Bible book name"
-          placeholder={paused ? 'Paused' : 'Type a Bible book name…'}
+          placeholder={paused ? 'Paused' : letter ? `Type a book starting with ${letter}…` : 'Type a Bible book name…'}
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoComplete="off"
@@ -269,8 +276,9 @@ function RecallReveal({ round, me, myTeam, total }) {
 }
 
 // ── Host ─────────────────────────────────────────────────────
-function RecallHostControls({ round, send }) {
+function RecallHostControls({ round, send, autoAdvance }) {
   const open = round.phase === 'open'
+  const more = round.index + 1 < round.total // Letter challenge: letters still to come
   function confirmThen(message, type) {
     if (window.confirm(message)) send(type)
   }
@@ -282,9 +290,10 @@ function RecallHostControls({ round, send }) {
           ? <Button onClick={() => send('resume_game')}>Resume</Button>
           : <Button variant="ghost" onClick={() => send('pause')}>Pause</Button>)}
         {open && <Button variant="ghost" onClick={() => confirmThen('Stop the clock and show everyone’s results now?', 'reveal')}>End round now</Button>}
-        {!open && <Button onClick={() => send('next')}>See final results</Button>}
+        {!open && <Button onClick={() => send('next')}>{more ? 'Next letter' : 'See final results'}</Button>}
         <button type="button" className={styles.dangerLink} onClick={() => confirmThen('Restart? Scores reset and everyone returns to the lobby.', 'restart')}>Restart</button>
       </div>
+      {!open && more && autoAdvance && !round.paused && <p className={styles.waitLine}>The next letter starts in a few seconds.</p>}
     </section>
   )
 }
