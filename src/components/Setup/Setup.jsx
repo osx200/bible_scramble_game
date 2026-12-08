@@ -173,11 +173,11 @@ export function Stepper({ value, onChange, min, max, step = 5, unit, label }) {
 }
 
 /**
- * Rarer settings, folded away. Opens by itself when something inside has
- * already been changed, so a changed value is never hidden.
+ * Rarer settings. Open by default (some players never found the toggle),
+ * and the button can still fold them away.
  */
 export function MoreOptions({ changed = 0, children, label = 'More options' }) {
-  const [open, setOpen] = useState(changed > 0)
+  const [open, setOpen] = useState(true)
   const id = useId()
   return (
     <div className={styles.more}>
